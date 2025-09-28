@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Planejamento de Treinos - Mike Cavalcanti</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      body {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 32px 80px;
+        position: relative;
+        box-sizing: border-box;
+        font-family: 'Inter', Arial, sans-serif;
+        line-height: 1.6;
+        color: #2c3e50;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+      }
+
+      .container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+        margin: 20px 0;
+      }
+
+      .header {
+        text-align: center;
+        border-bottom: 3px solid #667eea;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .patient-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 30px;
+        background: linear-gradient(135deg, #667eea10, #764ba210);
+        padding: 25px;
+        border-left: 5px solid #667eea;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.1);
+      }
+
+      .section {
+        margin-bottom: 30px;
+      }
+
+      .section h2 {
+        color: #2c3e50;
+        border-bottom: 1px solid #bdc3c7;
+        padding-bottom: 8px;
+        margin-bottom: 15px;
+      }
+
+      .workout-week {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+
+      .workout-day {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        padding: 20px;
+        border-radius: 12px;
+        border: 2px solid transparent;
+        background-clip: padding-box;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        position: relative;
+      }
+
+      .workout-day.monday {
+        border-left: 5px solid #e74c3c;
+      }
+      .workout-day.tuesday {
+        border-left: 5px solid #3498db;
+      }
+      .workout-day.wednesday {
+        border-left: 5px solid #f39c12;
+      }
+      .workout-day.thursday {
+        border-left: 5px solid #e74c3c;
+      }
+      .workout-day.friday {
+        border-left: 5px solid #3498db;
+      }
+      .workout-day.saturday {
+        border-left: 5px solid #27ae60;
+      }
+      .workout-day.sunday {
+        border-left: 5px solid #9b59b6;
+      }
+
+      .workout-title {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 10px;
+        text-align: center;
+      }
+
+      .exercise-group {
+        margin-bottom: 12px;
+      }
+
+      .exercise-group h4 {
+        font-size: 14px;
+        color: #34495e;
+        margin-bottom: 5px;
+        font-weight: 500;
+      }
+
+      .exercise-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        padding: 8px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.5);
+      }
+
+      .exercise-name {
+        flex: 1;
+        font-size: 12px;
+        color: #2c3e50;
+        font-weight: 500;
+      }
+
+      .sets-container {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .set-input {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+      }
+
+      .set-label {
+        font-size: 8px;
+        color: #7f8c8d;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .weight-reps-input {
+        display: flex;
+        gap: 2px;
+      }
+
+      .mini-input {
+        width: 35px;
+        height: 20px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 10px;
+        font-weight: 500;
+        outline: none;
+      }
+
+      .mini-input.weight {
+        background: #fff5f5;
+        color: #e74c3c;
+      }
+
+      .mini-input.reps {
+        background: #f0f8ff;
+        color: #3498db;
+      }
+
+      .method-tag {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 3px 8px;
+        border-radius: 15px;
+        font-size: 10px;
+        margin-left: 8px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .cardio-note {
+        background-color: #e8f4fd;
+        padding: 10px;
+        border-radius: 4px;
+        margin-top: 10px;
+        font-size: 12px;
+        color: #31708f;
+      }
+
+      .save-workout-btn {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 25px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 15px;
+        width: 100%;
+      }
+
+      .methods-explanation {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+      }
+
+      .stats-box {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        margin: 20px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div style="text-align: center; margin-bottom: 20px">
+          <img
+            src="https://page.gensparksite.com/v1/base64_upload/350eedcfedb139a62154a59d3f3985c1"
+            alt="Logo JA"
+            style="height: 60px; margin-bottom: 10px"
+          />
+        </div>
+        <h1>PLANEJAMENTO DE TREINOS - Mike Cavalcanti</h1>
+      </div>
+
+      <div class="patient-info">
+        <div>
+          <h3>Dados do Paciente</h3>
+          <p><strong>Nome:</strong> Mike Cavalcanti</p>
+          <p><strong>Idade:</strong> 48 anos</p>
+          <p><strong>Altura:</strong> 173cm</p>
+          <p><strong>Peso:</strong> 81,5kg</p>
+        </div>
+        <div>
+          <h3>Avaliação Física</h3>
+          <p><strong>Bíceps Contraído:</strong> 41cm</p>
+          <p><strong>Cintura:</strong> 84,5cm</p>
+          <p><strong>Experiência:</strong> Avançado (3+ anos)</p>
+          <p><strong>Objetivo:</strong> Definição muscular</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>📊 Resumo Semanal da Dieta</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px">
+          <div
+            style="
+              background: linear-gradient(135deg, #e74c3c, #c0392b);
+              color: white;
+              padding: 15px;
+              border-radius: 8px;
+              text-align: center;
+            "
+          >
+            <h4 style="margin-bottom: 10px">DIAS INTENSOS</h4>
+            <div style="font-size: 12px">Seg/Qua/Sex</div>
+            <div style="font-size: 14px; font-weight: 600; margin-top: 8px">2100 kcal</div>
+            <div style="font-size: 11px; margin-top: 5px">228g PTN • 204g CHO • 65g LIP</div>
+          </div>
+
+          <div
+            style="
+              background: linear-gradient(135deg, #f39c12, #e67e22);
+              color: white;
+              padding: 15px;
+              border-radius: 8px;
+              text-align: center;
+            "
+          >
+            <h4 style="margin-bottom: 10px">DIAS MODERADOS</h4>
+            <div style="font-size: 12px">Ter/Qui/Sáb</div>
+            <div style="font-size: 14px; font-weight: 600; margin-top: 8px">1950 kcal</div>
+            <div style="font-size: 11px; margin-top: 5px">208g PTN • 178g CHO • 58g LIP</div>
+          </div>
+
+          <div
+            style="
+              background: linear-gradient(135deg, #27ae60, #229954);
+              color: white;
+              padding: 15px;
+              border-radius: 8px;
+              text-align: center;
+            "
+          >
+            <h4 style="margin-bottom: 10px">DOMINGO</h4>
+            <div style="font-size: 12px">Descanso Ativo</div>
+            <div style="font-size: 14px; font-weight: 600; margin-top: 8px">1800 kcal</div>
+            <div style="font-size: 11px; margin-top: 5px">190g PTN • 155g CHO • 52g LIP</div>
+          </div>
+        </div>
+
+        <div
+          style="
+            background: linear-gradient(135deg, #667eea10, #764ba210);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+          "
+        >
+          <h4 style="color: #667eea; margin-bottom: 15px">🍎 Grupos Alimentares Base</h4>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; font-size: 13px">
+            <div>
+              <strong style="color: #e74c3c">🥩 PROTEÍNAS:</strong><br />
+              • Peito de Frango<br />
+              • Filé de Merluza<br />
+              • Patinho<br />
+              • Whey Protein<br />
+              • Ovos Inteiros
+            </div>
+            <div>
+              <strong style="color: #f39c12">🌾 CARBOIDRATOS:</strong><br />
+              • Aveia<br />
+              • Arroz Branco<br />
+              • Batata Inglesa<br />
+              • Frutas (Mamão, Melancia, Banana, Abacaxi)
+            </div>
+            <div>
+              <strong style="color: #27ae60">🥑 GORDURAS:</strong><br />
+              • Azeite Extra Virgem<br />
+              • Pasta de Amendoim<br />
+              • Abacate<br />
+              • Gema de Ovo
+            </div>
+          </div>
+
+          <div
+            style="
+              margin-top: 15px;
+              padding: 10px;
+              background: rgba(255, 255, 255, 0.7);
+              border-radius: 4px;
+              text-align: center;
+            "
+          >
+            <strong style="color: #667eea">💧 Hidratação:</strong> 8 copos de água diários (2L) •
+            <strong style="color: #667eea">⏰ Timing:</strong> Pré-treino 30min antes • Pós-treino até 30min após
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Métodos de Treinamento Intensivo</h2>
+        <div class="methods-explanation">
+          <h4>🔥 CLUSTER SET</h4>
+          <p style="font-size: 13px; margin-bottom: 10px">
+            Dividir uma série em mini-séries com pausas curtas (10-15seg). Ex: 4x8 = 4+4 com 15seg de pausa entre.
+          </p>
+
+          <h4>⚡ REST PAUSE</h4>
+          <p style="font-size: 13px; margin-bottom: 10px">
+            Executar até falha, pausar 10-15seg, continuar até nova falha. Repetir 2-3 vezes.
+          </p>
+
+          <h4>📉 DROP SET</h4>
+          <p style="font-size: 13px">
+            Executar até falha, reduzir 20-30% da carga imediatamente e continuar até nova falha.
+          </p>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Periodização Semanal - 6 Dias de Treino</h2>
+
+        <div class="workout-week">
+          <div class="workout-day monday">
+            <div class="workout-title">SEGUNDA-FEIRA</div>
+            <div class="workout-title" style="font-size: 14px; color: #7f8c8d">Peito + Ombros + Tríceps</div>
+
+            <div class="exercise-group">
+              <h4 style="color: #e74c3c">🔥 OMBROS (Prioridade)</h4>
+              <div class="exercise-row">
+                <div class="exercise-name">Desenvolvimento militar 4x8-10</div>
+                <div class="sets-container">
+                  <div class="set-input">
+                    <div class="set-label">S1</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="seg_dev_mil_s1_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="seg_dev_mil_s1_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S2</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="seg_dev_mil_s2_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="seg_dev_mil_s2_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S3</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="seg_dev_mil_s3_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="seg_dev_mil_s3_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S4</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="seg_dev_mil_s4_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="seg_dev_mil_s4_r" placeholder="rep" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="exercise-row">
+                <div class="exercise-name">Elevação lateral 4x12-15 <span class="method-tag">REST PAUSE</span></div>
+                <div class="sets-container">
+                  <div class="set-input">
+                    <div class="set-label">S1</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="seg_elev_lat_s1_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="seg_elev_lat_s1_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S2</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="seg_elev_lat_s2_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="seg_elev_lat_s2_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S3</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="seg_elev_lat_s3_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="seg_elev_lat_s3_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S4</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="seg_elev_lat_s4_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="seg_elev_lat_s4_r" placeholder="rep" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="exercise-group">
+              <h4 style="color: #e74c3c">💪 PEITO</h4>
+              <div class="exercise-row">
+                <div class="exercise-name">Supino reto 4x8-10 <span class="method-tag">CLUSTER</span></div>
+                <div class="sets-container">
+                  <div class="set-input">
+                    <div class="set-label">S1</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="seg_supino_s1_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="seg_supino_s1_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S2</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="seg_supino_s2_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="seg_supino_s2_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S3</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="seg_supino_s3_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="seg_supino_s3_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S4</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="seg_supino_s4_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="seg_supino_s4_r" placeholder="rep" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cardio-note"><strong>CARDIO:</strong> 20min esteira - intensidade moderada-alta</div>
+            <button class="save-workout-btn" onclick="saveWorkoutData()">💾 Salvar Treino de Segunda</button>
+            <div id="total-volume" style="text-align: center; margin-top: 10px; font-weight: 600; color: #667eea"></div>
+          </div>
+
+          <div class="workout-day tuesday">
+            <div class="workout-title">TERÇA-FEIRA</div>
+            <div class="workout-title" style="font-size: 14px; color: #7f8c8d">Costas + Ombros + Bíceps</div>
+
+            <div class="exercise-group">
+              <h4 style="color: #3498db">🔥 OMBROS (Prioridade)</h4>
+              <div class="exercise-row">
+                <div class="exercise-name">Elevação posterior 4x12-15</div>
+                <div class="sets-container">
+                  <div class="set-input">
+                    <div class="set-label">S1</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="ter_elev_post_s1_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="ter_elev_post_s1_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S2</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="ter_elev_post_s2_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="ter_elev_post_s2_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S3</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="ter_elev_post_s3_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="ter_elev_post_s3_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S4</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="ter_elev_post_s4_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="ter_elev_post_s4_r" placeholder="rep" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="exercise-group">
+              <h4 style="color: #3498db">🏋️ COSTAS</h4>
+              <div class="exercise-row">
+                <div class="exercise-name">Barra fixa 4x máx <span class="method-tag">CLUSTER</span></div>
+                <div class="sets-container">
+                  <div class="set-input">
+                    <div class="set-label">S1</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="ter_barra_fixa_s1_w" placeholder="+kg" />
+                      <input type="number" class="mini-input reps" id="ter_barra_fixa_s1_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S2</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="ter_barra_fixa_s2_w" placeholder="+kg" />
+                      <input type="number" class="mini-input reps" id="ter_barra_fixa_s2_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S3</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="ter_barra_fixa_s3_w" placeholder="+kg" />
+                      <input type="number" class="mini-input reps" id="ter_barra_fixa_s3_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S4</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="ter_barra_fixa_s4_w" placeholder="+kg" />
+                      <input type="number" class="mini-input reps" id="ter_barra_fixa_s4_r" placeholder="rep" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cardio-note"><strong>CARDIO:</strong> 15min bike - intensidade baixa-moderada</div>
+            <button class="save-workout-btn" onclick="saveWorkoutData()">💾 Salvar Treino de Terça</button>
+          </div>
+
+          <div class="workout-day wednesday">
+            <div class="workout-title">QUARTA-FEIRA</div>
+            <div class="workout-title" style="font-size: 14px; color: #7f8c8d">Quadríceps + Ombros + Panturrilhas</div>
+
+            <div class="exercise-group">
+              <h4 style="color: #f39c12">🔥 OMBROS (Prioridade)</h4>
+              <div class="exercise-row">
+                <div class="exercise-name">Desenvolvimento smith 4x8-10</div>
+                <div class="sets-container">
+                  <div class="set-input">
+                    <div class="set-label">S1</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="qua_dev_smith_s1_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="qua_dev_smith_s1_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S2</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="qua_dev_smith_s2_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="qua_dev_smith_s2_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S3</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="qua_dev_smith_s3_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="qua_dev_smith_s3_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S4</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="qua_dev_smith_s4_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="qua_dev_smith_s4_r" placeholder="rep" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="exercise-group">
+              <h4 style="color: #f39c12">🦵 QUADRÍCEPS</h4>
+              <div class="exercise-row">
+                <div class="exercise-name">Agachamento livre 4x8-10 <span class="method-tag">CLUSTER</span></div>
+                <div class="sets-container">
+                  <div class="set-input">
+                    <div class="set-label">S1</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="qua_agach_s1_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="qua_agach_s1_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S2</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="qua_agach_s2_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="qua_agach_s2_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S3</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="qua_agach_s3_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="qua_agach_s3_r" placeholder="rep" />
+                    </div>
+                  </div>
+                  <div class="set-input">
+                    <div class="set-label">S4</div>
+                    <div class="weight-reps-input">
+                      <input type="number" class="mini-input weight" id="qua_agach_s4_w" placeholder="kg" />
+                      <input type="number" class="mini-input reps" id="qua_agach_s4_r" placeholder="rep" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cardio-note"><strong>CARDIO:</strong> 25min esteira - intensidade moderada-alta</div>
+            <button class="save-workout-btn" onclick="saveWorkoutData()">💾 Salvar Treino de Quarta</button>
+          </div>
+
+          <div class="workout-day thursday">
+            <div class="workout-title">QUINTA-FEIRA</div>
+            <div class="workout-title" style="font-size: 14px; color: #7f8c8d">Peito + Ombros + Tríceps</div>
+
+            <div class="exercise-group">
+              <h4 style="color: #e74c3c">🔥 OMBROS (Prioridade)</h4>
+              <div style="font-size: 12px; color: #5a6c7d; line-height: 1.4">
+                • Desenvolvimento halteres 4x10-12<br />
+                • Elevação frontal 4x12-15 <span class="method-tag">DROP</span><br />
+                • Crucifixo invertido 3x15
+              </div>
+            </div>
+
+            <div class="exercise-group">
+              <h4 style="color: #e74c3c">💪 PEITO</h4>
+              <div style="font-size: 12px; color: #5a6c7d; line-height: 1.4">
+                • Inclinado halteres 4x10-12<br />
+                • Crucifixo reto 4x12-15 <span class="method-tag">REST PAUSE</span><br />
+                • Peck deck 3x15<br />
+                • Flexão diamante 3x máx
+              </div>
+            </div>
+
+            <div class="cardio-note"><strong>CARDIO:</strong> 15min bike - intensidade baixa-moderada</div>
+          </div>
+
+          <div class="workout-day friday">
+            <div class="workout-title">SEXTA-FEIRA</div>
+            <div class="workout-title" style="font-size: 14px; color: #7f8c8d">Costas + Ombros + Bíceps</div>
+
+            <div class="exercise-group">
+              <h4 style="color: #3498db">🔥 OMBROS (Prioridade)</h4>
+              <div style="font-size: 12px; color: #5a6c7d; line-height: 1.4">
+                • Remada alta 4x10-12<br />
+                • Elevação lateral máquina 4x15 <span class="method-tag">CLUSTER</span><br />
+                • Face pull 3x20
+              </div>
+            </div>
+
+            <div class="exercise-group">
+              <h4 style="color: #3498db">🏋️ COSTAS</h4>
+              <div style="font-size: 12px; color: #5a6c7d; line-height: 1.4">
+                • Remada curvada 4x8-10<br />
+                • Puxada frontal 4x10-12 <span class="method-tag">DROP</span><br />
+                • Remada unilateral 3x12 cada<br />
+                • Pullover 3x15
+              </div>
+            </div>
+
+            <div class="cardio-note"><strong>CARDIO:</strong> 20min esteira - intensidade moderada-alta</div>
+          </div>
+
+          <div class="workout-day saturday">
+            <div class="workout-title">SÁBADO</div>
+            <div class="workout-title" style="font-size: 14px; color: #7f8c8d">Posterior + Ombros + Core</div>
+
+            <div class="exercise-group">
+              <h4 style="color: #27ae60">🔥 OMBROS (Prioridade)</h4>
+              <div style="font-size: 12px; color: #5a6c7d; line-height: 1.4">
+                • Elevação lateral drop set 4x12-15 <span class="method-tag">DROP</span><br />
+                • Desenvolvimento Smith 3x10-12<br />
+                • Elevação frontal barra 3x12
+              </div>
+            </div>
+
+            <div class="exercise-group">
+              <h4 style="color: #27ae60">🍑 POSTERIOR DE COXA + GLÚTEOS</h4>
+              <div style="font-size: 12px; color: #5a6c7d; line-height: 1.4">
+                • Stiff com barra 4x10-12 <span class="method-tag">CLUSTER</span><br />
+                • Mesa flexora 4x12-15<br />
+                • Stiff unilateral halteres 3x10 cada<br />
+                • Elevação pélvica 4x15 <span class="method-tag">REST PAUSE</span><br />
+                • Cadeira abdutora 3x20<br />
+                • Good morning 3x12
+              </div>
+            </div>
+
+            <div class="exercise-group">
+              <h4 style="color: #27ae60">🎯 CORE/ABDÔMEN</h4>
+              <div style="font-size: 12px; color: #5a6c7d; line-height: 1.4">
+                • Prancha 4x45seg-1min<br />
+                • Abdominal supra 4x20<br />
+                • Elevação de pernas 3x15<br />
+                • Russian twist 3x30<br />
+                • Prancha lateral 3x30seg cada lado
+              </div>
+            </div>
+
+            <div class="cardio-note"><strong>CARDIO:</strong> 30min bike - intensidade baixa-moderada</div>
+          </div>
+        </div>
+
+        <div class="workout-day sunday" style="margin-top: 20px; grid-column: 1 / -1">
+          <div class="workout-title">DOMINGO</div>
+          <div class="workout-title" style="font-size: 14px; color: #7f8c8d">Descanso Ativo</div>
+
+          <div style="text-align: center; padding: 20px">
+            <h4 style="color: #9b59b6">🌅 DIA DE RECUPERAÇÃO</h4>
+            <div style="font-size: 14px; color: #5a6c7d; line-height: 1.6">
+              • Caminhada leve 30-45min<br />
+              • Alongamento completo 15-20min<br />
+              • Mobilidade articular<br />
+              • Descanso ativo e recuperação
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>📊 Controle de Treinos</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 20px">
+          <button
+            class="save-workout-btn"
+            onclick="exportWorkoutData()"
+            style="background: linear-gradient(135deg, #27ae60, #2ecc71)"
+          >
+            📈 Exportar Todos os Treinos
+          </button>
+          <button
+            class="save-workout-btn"
+            onclick="clearAllData()"
+            style="background: linear-gradient(135deg, #e74c3c, #c0392b)"
+          >
+            🗑️ Limpar Todos os Dados
+          </button>
+        </div>
+        <div id="workout-stats" style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center">
+          <h4>Estatísticas dos Treinos</h4>
+          <div id="stats-content">Registre seus treinos para ver estatísticas!</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Orientações Importantes</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px">
+          <div>
+            <h3>🎯 Progressão</h3>
+            <p>• <strong>Carga:</strong> Aumento gradual de 2-5%</p>
+            <p>• <strong>Volume:</strong> Priorizar qualidade</p>
+            <p>• <strong>Técnica:</strong> Execução perfeita</p>
+            <p>• <strong>Descanso:</strong> 48-72h entre grupos musculares</p>
+          </div>
+          <div>
+            <h3>⚠️ Observações</h3>
+            <p>• <strong>Aquecimento:</strong> 10min obrigatório</p>
+            <p>• <strong>Ombros:</strong> Estimulados diariamente</p>
+            <p>• <strong>Métodos intensivos:</strong> 1-2 por treino</p>
+            <p>• <strong>Reavaliação:</strong> A cada 15 dias</p>
+          </div>
+        </div>
+      </div>
+
+      <div
+        style="
+          text-align: center;
+          margin-top: 40px;
+          padding-top: 20px;
+          border-top: 1px solid #bdc3c7;
+          color: #7f8c8d;
+          font-size: 12px;
+        "
+      >
+        <p>
+          Planejamento de treinos personalizado com foco em definição muscular e desenvolvimento dos ombros.<br />
+          Reavaliações serão realizadas a cada 15 dias para ajustes conforme evolução.
+        </p>
+        <p><strong>Data de Elaboração:</strong> 26/09/2025</p>
+      </div>
+    </div>
+
+    <script>
+      // Sistema de salvamento local dos treinos
+      function saveWorkoutData() {
+        const workoutData = {};
+        const inputs = document.querySelectorAll('.mini-input');
+
+        inputs.forEach((input) => {
+          if (input.value) {
+            workoutData[input.id] = input.value;
+          }
+        });
+
+        const today = new Date().toISOString().split('T')[0];
+        localStorage.setItem(`workout_${today}`, JSON.stringify(workoutData));
+
+        // Feedback visual
+        const btn = event.target;
+        const originalText = btn.textContent;
+        btn.textContent = '✅ Treino Salvo!';
+        btn.style.background = 'linear-gradient(135deg, #27ae60, #2ecc71)';
+
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+        }, 2000);
+      }
+
+      // Carregar dados salvos
+      function loadWorkoutData() {
+        const today = new Date().toISOString().split('T')[0];
+        const savedData = localStorage.getItem(`workout_${today}`);
+
+        if (savedData) {
+          const workoutData = JSON.parse(savedData);
+
+          Object.keys(workoutData).forEach((inputId) => {
+            const input = document.getElementById(inputId);
+            if (input) {
+              input.value = workoutData[inputId];
+            }
+          });
+        }
+      }
+
+      // Auto-salvar quando sair do campo
+      function setupAutoSave() {
+        const inputs = document.querySelectorAll('.mini-input');
+        inputs.forEach((input) => {
+          input.addEventListener('blur', () => {
+            const workoutData = JSON.parse(
+              localStorage.getItem(`workout_${new Date().toISOString().split('T')[0]}`) || '{}',
+            );
+            if (input.value) {
+              workoutData[input.id] = input.value;
+            } else {
+              delete workoutData[input.id];
+            }
+            localStorage.setItem(`workout_${new Date().toISOString().split('T')[0]}`, JSON.stringify(workoutData));
+          });
+        });
+      }
+
+      // Calcular volume total
+      function calculateVolume() {
+        let totalVolume = 0;
+        const inputs = document.querySelectorAll('.mini-input');
+
+        for (let i = 0; i < inputs.length; i += 2) {
+          const weightInput = inputs[i];
+          const repsInput = inputs[i + 1];
+
+          if (weightInput && repsInput && weightInput.value && repsInput.value) {
+            totalVolume += parseFloat(weightInput.value) * parseInt(repsInput.value);
+          }
+        }
+
+        const volumeDisplay = document.getElementById('total-volume');
+        if (volumeDisplay) {
+          volumeDisplay.textContent = `Volume Total: ${totalVolume.toFixed(0)}kg`;
+        }
+      }
+
+      // Exportar dados para compartilhar com o professor
+      function exportWorkoutData() {
+        const allData = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key.startsWith('workout_')) {
+            allData[key] = JSON.parse(localStorage.getItem(key));
+          }
+        }
+
+        const dataStr = JSON.stringify(allData, null, 2);
+        const dataBlob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(dataBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'meus_treinos_mike.json';
+        link.click();
+
+        // Feedback
+        alert('📊 Dados exportados com sucesso!\nCompartilhe o arquivo com seu professor.');
+      }
+
+      // Limpar todos os dados
+      function clearAllData() {
+        if (confirm('⚠️ Tem certeza que deseja limpar todos os dados dos treinos?\nEsta ação não pode ser desfeita!')) {
+          for (let i = localStorage.length - 1; i >= 0; i--) {
+            const key = localStorage.key(i);
+            if (key.startsWith('workout_')) {
+              localStorage.removeItem(key);
+            }
+          }
+          location.reload();
+        }
+      }
+
+      // Mostrar estatísticas
+      function updateStats() {
+        let totalWorkouts = 0;
+        let totalVolume = 0;
+        let bestExercises = {};
+
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key.startsWith('workout_')) {
+            totalWorkouts++;
+            const data = JSON.parse(localStorage.getItem(key));
+
+            Object.keys(data).forEach((exerciseKey) => {
+              if (exerciseKey.includes('_w') && data[exerciseKey]) {
+                const weight = parseFloat(data[exerciseKey]);
+                const repsKey = exerciseKey.replace('_w', '_r');
+                const reps = parseInt(data[repsKey] || 0);
+                totalVolume += weight * reps;
+              }
+            });
+          }
+        }
+
+        const statsDiv = document.getElementById('stats-content');
+        if (totalWorkouts > 0) {
+          statsDiv.innerHTML = `
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; text-align: center;">
+              <div>
+                <div style="font-size: 20px; font-weight: 600; color: #667eea;">${totalWorkouts}</div>
+                <div style="font-size: 12px; color: #7f8c8d;">TREINOS</div>
+              </div>
+              <div>
+                <div style="font-size: 20px; font-weight: 600; color: #27ae60;">${totalVolume.toFixed(0)}kg</div>
+                <div style="font-size: 12px; color: #7f8c8d;">VOLUME TOTAL</div>
+              </div>
+              <div>
+                <div style="font-size: 20px; font-weight: 600; color: #f39c12;">${(totalVolume / totalWorkouts).toFixed(0)}kg</div>
+                <div style="font-size: 12px; color: #7f8c8d;">MÉDIA/TREINO</div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // Inicializar quando a página carregar
+      document.addEventListener('DOMContentLoaded', function () {
+        loadWorkoutData();
+        setupAutoSave();
+        updateStats();
+
+        // Adicionar listeners para calcular volume
+        const inputs = document.querySelectorAll('.mini-input');
+        inputs.forEach((input) => {
+          input.addEventListener('input', function () {
+            calculateVolume();
+            updateStats();
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
+🎯 AGORA SIGA ESTES PASSOS:
+📋 COPIE todo o código acima (Ctrl+A → Ctrl+C)
+🌐 ACESSE: codepen.io
+➕ CRIE: "Create" → "Pen"
+📝 COLE: Na aba "HTML" → Cole todo o código
+💾 SALVE: Clique em "Save"
+🔗 COPIE: O link da barra de endereços
+Este será seu LINK DO TREINO pronto para uso!
+
+Quer que eu prepare agora o código da DIETA também?
+
+Copiar
+Salvar no Notion
+sim
+Perfeito! Agora vou criar o código completo da DIETA para você copiar também:
+
+📋 CÓDIGO COMPLETO DA DIETA - COPIE TUDO ABAIXO:
+Copy<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Planejamento Nutricional - Mike Cavalcanti</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      body {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 32px 80px;
+        position: relative;
+        box-sizing: border-box;
+        font-family: 'Inter', Arial, sans-serif;
+        line-height: 1.6;
+        color: #2c3e50;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+      }
+
+      .container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+        margin: 20px 0;
+      }
+
+      .header {
+        text-align: center;
+        border-bottom: 3px solid #667eea;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .patient-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 30px;
+        background: linear-gradient(135deg, #667eea10, #764ba210);
+        padding: 25px;
+        border-left: 5px solid #667eea;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.1);
+      }
+
+      .section {
+        margin-bottom: 30px;
+      }
+
+      .section h2 {
+        color: #2c3e50;
+        border-bottom: 1px solid #bdc3c7;
+        padding-bottom: 8px;
+        margin-bottom: 15px;
+      }
+
+      .macros-table {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .macro-box {
+        text-align: center;
+        padding: 15px;
+        border-radius: 8px;
+        color: white;
+        font-weight: 600;
+      }
+
+      .macro-box.calories {
+        background: linear-gradient(135deg, #9b59b6, #8e44ad);
+      }
+      .macro-box.protein {
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+      }
+      .macro-box.carbs {
+        background: linear-gradient(135deg, #f39c12, #e67e22);
+      }
+      .macro-box.fats {
+        background: linear-gradient(135deg, #27ae60, #229954);
+      }
+
+      .macro-value {
+        font-size: 24px;
+        font-weight: 600;
+      }
+
+      .macro-label {
+        font-size: 12px;
+        text-transform: uppercase;
+        opacity: 0.9;
+      }
+
+      .food-groups {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .food-group {
+        padding: 20px;
+        border-radius: 12px;
+        color: white;
+        text-align: center;
+      }
+
+      .food-group.protein {
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+      }
+      .food-group.carbs {
+        background: linear-gradient(135deg, #f39c12, #e67e22);
+      }
+      .food-group.fats {
+        background: linear-gradient(135deg, #27ae60, #229954);
+      }
+
+      .meal-plan {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+
+      .day-plan {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        border: 2px solid transparent;
+      }
+
+      .day-plan.intensive {
+        border-left: 5px solid #e74c3c;
+      }
+      .day-plan.moderate {
+        border-left: 5px solid #f39c12;
+      }
+      .day-plan.rest {
+        border-left: 5px solid #27ae60;
+      }
+
+      .day-title {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 10px;
+        text-align: center;
+        font-size: 16px;
+      }
+
+      .meal {
+        margin-bottom: 12px;
+        padding: 10px;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.02);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .meal-content {
+        flex: 1;
+      }
+
+      .meal-time {
+        font-weight: 600;
+        color: #34495e;
+        font-size: 14px;
+        margin-bottom: 3px;
+      }
+
+      .meal-foods {
+        font-size: 12px;
+        color: #5a6c7d;
+        line-height: 1.3;
+      }
+
+      .meal-checkbox {
+        margin-left: 10px;
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+      }
+
+      .water-counter {
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        color: white;
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+        margin: 20px 0;
+      }
+
+      .water-glasses {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin: 15px 0;
+        flex-wrap: wrap;
+      }
+
+      .water-glass {
+        width: 30px;
+        height: 40px;
+        border: 2px solid white;
+        border-radius: 0 0 15px 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+
+      .water-glass.filled {
+        background: white;
+      }
+
+      .save-day-btn {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 25px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        margin: 15px 0;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin: 20px 0;
+      }
+
+      .stat-box {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+      }
+
+      .warning-box {
+        background-color: #fff3cd;
+        border: 1px solid #ffeaa7;
+        padding: 15px;
+        border-radius: 4px;
+        margin: 20px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div style="text-align: center; margin-bottom: 20px">
+          <img
+            src="https://page.gensparksite.com/v1/base64_upload/350eedcfedb139a62154a59d3f3985c1"
+            alt="Logo JA"
+            style="height: 60px; margin-bottom: 10px"
+          />
+        </div>
+        <h1>PLANEJAMENTO NUTRICIONAL - Mike Cavalcanti</h1>
+      </div>
+
+      <div class="patient-info">
+        <div>
+          <h3>Dados do Paciente</h3>
+          <p><strong>Nome:</strong> Mike Cavalcanti</p>
+          <p><strong>Idade:</strong> 48 anos</p>
+          <p><strong>Altura:</strong> 173cm</p>
+          <p><strong>Peso:</strong> 81,5kg</p>
+          <p><strong>Cintura:</strong> 84,5cm</p>
+        </div>
+        <div>
+          <h3>Avaliação Física</h3>
+          <p><strong>Bíceps Contraído:</strong> 41cm</p>
+          <p><strong>Dobras Cutâneas:</strong></p>
+          <p>• Tríceps: 8mm</p>
+          <p>• Coxa: 8mm</p>
+          <p>• Abdominal: 27mm</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Objetivo e Observações</h2>
+        <p><strong>Objetivo Principal:</strong> Definição corporal</p>
+        <p><strong>Experiência:</strong> Treina musculação e aeróbio há mais de 3 anos</p>
+        <p><strong>Status dos Exames:</strong> Todos os parâmetros dentro da normalidade</p>
+        <p><strong>Medicamentos:</strong> Enantato (anabolizante) e Mounjaro (emagrecimento)</p>
+      </div>
+
+      <div class="section">
+        <h2>Distribuição de Macronutrientes</h2>
+        <div class="macros-table">
+          <div class="macro-box calories">
+            <div class="macro-value">2100</div>
+            <div class="macro-label">Calorias</div>
+          </div>
+          <div class="macro-box protein">
+            <div class="macro-value">228g</div>
+            <div class="macro-label">Proteínas</div>
+          </div>
+          <div class="macro-box carbs">
+            <div class="macro-value">204g</div>
+            <div class="macro-label">Carboidratos</div>
+          </div>
+          <div class="macro-box fats">
+            <div class="macro-value">65g</div>
+            <div class="macro-label">Gorduras</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Grupos Alimentares Base</h2>
+        <div class="food-groups">
+          <div class="food-group protein">
+            <h4>🥩 PROTEÍNAS</h4>
+            <div style="font-size: 13px; line-height: 1.8; margin-top: 10px">
+              • Peito de Frango<br />
+              • Filé de Merluza<br />
+              • Patinho<br />
+              • Whey Protein<br />
+              • Ovos Inteiros
+            </div>
+          </div>
+
+          <div class="food-group carbs">
+            <h4>🌾 CARBOIDRATOS</h4>
+            <div style="font-size: 13px; line-height: 1.8; margin-top: 10px">
+              • Aveia<br />
+              • Arroz Branco<br />
+              • Batata Inglesa<br />
+              • Frutas: Mamão, Melancia, Banana, Abacaxi
+            </div>
+          </div>
+
+          <div class="food-group fats">
+            <h4>🥑 GORDURAS</h4>
+            <div style="font-size: 13px; line-height: 1.8; margin-top: 10px">
+              • Azeite Extra Virgem<br />
+              • Pasta de Amendoim<br />
+              • Abacate<br />
+              • Gema de Ovo
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="water-counter">
+        <h3>💧 Contador de Água Diário</h3>
+        <p>Meta: 8 copos (2 litros) por dia</p>
+        <div class="water-glasses" id="waterGlasses">
+          <div class="water-glass" onclick="toggleWater(0)"></div>
+          <div class="water-glass" onclick="toggleWater(1)"></div>
+          <div class="water-glass" onclick="toggleWater(2)"></div>
+          <div class="water-glass" onclick="toggleWater(3)"></div>
+          <div class="water-glass" onclick="toggleWater(4)"></div>
+          <div class="water-glass" onclick="toggleWater(5)"></div>
+          <div class="water-glass" onclick="toggleWater(6)"></div>
+          <div class="water-glass" onclick="toggleWater(7)"></div>
+        </div>
+        <div id="waterProgress">0/8 copos consumidos hoje</div>
+      </div>
+
+      <div class="section">
+        <h2>Plano Alimentar Semanal</h2>
+
+        <div class="meal-plan">
+          <div class="day-plan intensive">
+            <div class="day-title">DIAS INTENSOS</div>
+            <div class="day-title" style="font-size: 12px; color: #7f8c8d">(Segunda, Quarta, Sexta) - 2100 kcal</div>
+
+            <div class="meal">
+              <div class="meal-content">
+                <div class="meal-time">Café da Manhã (7h)</div>
+                <div class="meal-foods">
+                  <strong style="color: #e74c3c;">Proteína:</strong> 4 claras + 2 gemas<br />
+                  <strong style="color: #f39c12;">Carboidrato:</strong> 60g aveia<br />
+                  <strong style="color: #27ae60;">Gordura:</strong> 8g pasta de amendoim
+                </div>
+              </div>
+              <input type="checkbox" class="meal-checkbox" id="intensive_meal1" />
+            </div>
+
+            <div class="meal">
+              <div class="meal-content">
+                <div class="meal-time">Pré-Treino (9h30)</div>
+                <div class="meal-foods">
+                  <strong style="color: #e74c3c;">Proteína:</strong> 30g whey protein<br />
+                  <strong style="color: #f39c12;">Carboidrato:</strong> 1 fatia mamão (120g)
+                </div>
+              </div>
+              <input type="checkbox" class="meal-checkbox" id="intensive_meal2" />
+            </div>
+
+            <div class="meal">
+              <div class="meal-content">
+                <div class="meal-time">Pós-Treino (11h30)</div>
+                <div class="meal-foods">
+                  <strong style="color: #e74c3c;">Proteína:</strong> 40g whey protein<br />
+                  <strong style="color: #f39c12;">Carboidrato:</strong> 1 fatia melancia (150g)
+                </div>
+              </div>
+              <input type="checkbox" class="meal-checkbox" id="intensive_meal3" />
+            </div>
+
+            <div class="meal">
+              <div class="meal-content">
+                <div class="meal-time">Almoço (12h30)</div>
+                <div class="meal-foods">
+                  <strong style="color: #e74c3c;">Proteína:</strong> 150g filé de merluza<br />
+                  <strong style="color: #f39c12;">Carboidrato:</strong> 200g batata inglesa<br />
+                  <strong style="color: #27ae60;">Gordura:</strong> 30g abacate
+                </div>
+              </div>
+              <input type="checkbox" class="meal-checkbox" id="intensive_meal4" />
+            </div>
+
+            <div class="meal">
+              <div class="meal-content">
+                <div class="meal-time">Lanche da Tarde (16h)</div>
+                <div class="meal-foods">
+                  <strong style="color: #e74c3c;">Proteína:</strong> 30g whey protein<br />
+                  <strong style="color: #f39c12;">Carboidrato:</strong> 40g aveia<br />
+                  <strong style="color: #27ae60;">Gordura:</strong> 10g pasta de amendoim
+                </div>
+              </div>
+              <input type="checkbox" class="meal-checkbox" id="intensive_meal5" />
+            </div>
+
+            <div class="meal">
+              <div class="meal-content">
+                <div class="meal-time">Jantar (19h)</div>
+                <div class="meal-foods">
+                  <strong style="color: #e74c3c;">Proteína:</strong> 120g patinho<br />
+                  <strong style="color: #f39c12;">Carboidrato:</strong> 60g arroz branco<br />
+                  <strong style="color: #27ae60;">Gordura:</strong> 10ml azeite extra virgem
+                </div>
+              </div>
+              <input type="checkbox" class="meal-checkbox" id="intensive_meal6" />
+            </div>
+
+            <div class="meal">
+              <div class="meal-content">
+                <div class="meal-time">Ceia (22h)</div>
+                <div class="meal-foods">
+                  <strong style="color: #e74c3c;">Proteína:</strong> 4 claras + 1 gema<br />
+                  <strong style="color: #27ae60;">Gordura:</strong> 12g pasta de amendoim
+                </div>
+              </div>
+              <input type="checkbox" class="meal-checkbox" id="intensive_meal7" />
+            </div>
+
+            <button class="save-day-btn" onclick="saveDayProgress('intensive')">💾 Salvar Dia Intenso</button>
+          </div>
+
+          <div class="day-plan moderate">
+            <div class="day-title">DIAS MODERADOS</div>
+            <div class="day-title" style="font-size: 12px; color: #7f8c8d">(Terça, Quinta, Sábado) - 1950 kcal</div>
+
+            <div class="meal">
+              <div class="meal-content">
+                <div class="meal-time">Café da Manhã (7h)</div>
+                <div class="meal-foods">
+                  <strong style="color: #e74c3c;">Proteína:</strong> 3 claras + 2 gemas<br />
+                  <strong style="color: #f39c12;">Carboidrato:</strong> 50g aveia<br />
+                  <strong style="color: #27ae60;">Gordura:</strong> 6g pasta de amendoim
+                </div>
+              </div>
+              <input type="checkbox" class="meal-checkbox" id="moderate_meal1" />
+            </div>
+
+            <div class="meal">
+              <div class="meal-content">
+                <div class="meal-time">Pré-Treino (9h30)</div>
+                <div class="meal-foods">
+                  <strong style="color: #e74c3c;">Proteína:</strong> 25g whey protein<br />
+                  <strong style="color: #f39c12;">Carboidrato:</strong> 2 fatias abacaxi (90g)
+                </div>
+              </div>
+              <input type="checkbox" class="meal-checkbox" id="moderate_meal2" />
+            </div>
+
+            <div class="meal">
+              <div class="meal-content">
+                <div class="meal-time">Pós-Treino (11h30)</div>
+                <div class="meal-foods">
+                  <strong style="color: #e74c3c;">Proteína:</strong> 30g whey protein<br />
+                  <strong style="color: #f39c12;">Carboidrato:</strong> 1 banana média (120g)
+                </div>
+              </div>
+              <input type="checkbox" class="meal-checkbox" id="moderate_meal3" />
+            </div>
+
+            <div class="meal">
+              <div class="meal-content">
+                <div class="meal-time">Almoço (12h30)</div>
+                <div class="meal-foods">
+                  <strong style="color: #e74c3c;">Proteína:</strong> 130g peito de frango<br />
+                  <strong style="color: #f39c12;">Carboidrato:</strong> 180g batata inglesa<br />
+                  <strong style="color: #27ae60;">Gordura:</strong> 10ml azeite extra virgem
+                </div>
+              </div>
+              <input type="checkbox" class="meal-checkbox" id="moderate_meal4" />
+            </div>
+
+            <div class="meal">
+              <div class="meal-content">
+                <div class="meal-time">Lanche da Tarde (16h)</div>
+                <div class="meal-foods">
+                  <strong style="color: #e74c3c;">Proteína:</strong> 25g whey protein<br />
+                  <strong style="color: #f39c12;">Carboidrato:</strong> 35g aveia<br />
+                  <strong style="color: #27ae60;">Gordura:</strong> 8g pasta de amendoim
+                </div>
+              </div>
+              <input type="checkbox" class="meal-checkbox" id="moderate_meal5" />
+            </div>
+
+            <div class="meal">
+              <div class="meal-content">
+                <div class="meal-time">Jantar (19h)</div>
+                <div class="meal-foods">
+                  <strong style="color: #e74c3c;">Proteína:</strong> 100g filé de merluza<br />
+                  <strong style="color: #f39c12;">Carboidrato:</strong> 50g arroz branco<br />
+                  <strong style="color: #27ae60;">Gordura:</strong> 20g abacate
+                </div>
+              </div>
+              <input type="checkbox" class="meal-checkbox" id="moderate_meal6" />
+            </div>
+
+            <div class="meal">
+              <div class="meal-content">
+                <div class="meal-time">Ceia (22h)</div>
+                <div class="meal-foods">
+                  <strong style="color: #e74c3c;">Proteína:</strong> 3 claras + 1 gema<br />
+                  <strong style="color: #27ae60;">Gordura:</strong> 10g pasta de amendoim
+                </div>
+              </div>
+              <input type="checkbox" class="meal-checkbox" id="moderate_meal7" />
+            </div>
+
+            <button class="save-day-btn" onclick="saveDayProgress('moderate')">💾 Salvar Dia Moderado</button>
+          </div>
+        </div>
+
+        <div class="day-plan rest" style="margin-top: 20px">
+          <div class="day-title">DOMINGO - DESCANSO ATIVO</div>
+          <div class="day-title" style="font-size: 12px; color: #7f8c8d">1800 kcal - Dia de menor gasto energético</div>
+
+          <div class="meal">
+            <div class="meal-content">
+              <div class="meal-time">Café da Manhã (8h)</div>
+              <div class="meal-foods">
+                <strong style="color: #e74c3c;">Proteína:</strong> 2 ovos inteiros + 2 claras<br />
+                <strong style="color: #f39c12;">Carboidrato:</strong> 40g aveia<br />
+                <strong style="color: #27ae60;">Gordura:</strong> Gemas + 5g pasta amendoim
+              </div>
+            </div>
+            <input type="checkbox" class="meal-checkbox" id="rest_meal1" />
+          </div>
+
+          <div class="meal">
+            <div class="meal-content">
+              <div class="meal-time">Lanche (11h)</div>
+              <div class="meal-foods">
+                <strong style="color: #e74c3c;">Proteína:</strong> 25g whey protein<br />
+                <strong style="color: #f39c12;">Carboidrato:</strong> 1 fatia mamão (90g)<br />
+                <strong style="color: #27ae60;">Gordura:</strong> 6g pasta de amendoim
+              </div>
+            </div>
+            <input type="checkbox" class="meal-checkbox" id="rest_meal2" />
+          </div>
+
+          <div class="meal">
+            <div class="meal-content">
+              <div class="meal-time">Almoço (13h30)</div>
+              <div class="meal-foods">
+                <strong style="color: #e74c3c;">Proteína:</strong> 140g patinho<br />
+                <strong style="color: #f39c12;">Carboidrato:</strong> 65g arroz branco<br />
+                <strong style="color: #27ae60;">Gordura:</strong> 10ml azeite extra virgem
+              </div>
+            </div>
+            <input type="checkbox" class="meal-checkbox" id="rest_meal3" />
+          </div>
+
+          <div class="meal">
+            <div class="meal-content">
+              <div class="meal-time">Lanche da Tarde (16h30)</div>
+              <div class="meal-foods">
+                <strong style="color: #e74c3c;">Proteína:</strong> 20g whey protein<br />
+                <strong style="color: #f39c12;">Carboidrato:</strong> 30g aveia<br />
+                <strong style="color: #27ae60;">Gordura:</strong> 8g pasta de amendoim
+              </div>
+            </div>
+            <input type="checkbox" class="meal-checkbox" id="rest_meal4" />
+          </div>
+
+          <div class="meal">
+            <div class="meal-content">
+              <div class="meal-time">Jantar (19h30)</div>
+              <div class="meal-foods">
+                <strong style="color: #e74c3c;">Proteína:</strong> 110g peito de frango<br />
+                <strong style="color: #f39c12;">Carboidrato:</strong> 45g arroz branco<br />
+                <strong style="color: #27ae60;">Gordura:</strong> 8ml azeite extra virgem
+              </div>
+            </div>
+            <input type="checkbox" class="meal-checkbox" id="rest_meal5" />
+          </div>
+
+          <div class="meal">
+            <div class="meal-content">
+              <div class="meal-time">Ceia (22h)</div>
+              <div class="meal-foods">
+                <strong style="color: #e74c3c;">Proteína:</strong> 3 claras + 1 gema<br />
+                <strong style="color: #27ae60;">Gordura:</strong> 8g pasta de amendoim
+              </div>
+            </div>
+            <input type="checkbox" class="meal-checkbox" id="rest_meal6" />
+          </div>
+
+          <button class="save-day-btn" onclick="saveDayProgress('rest')">💾 Salvar Domingo</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>📊 Controle Nutricional</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 20px">
+          <button
+            class="save-day-btn"
+            onclick="exportNutritionData()"
+            style="background: linear-gradient(135deg, #27ae60, #2ecc71)"
+          >
+            📈 Exportar Dados Nutricionais
+          </button>
+          <button
+            class="save-day-btn"
+            onclick="clearNutritionData()"
+            style="background: linear-gradient(135deg, #e74c3c, #c0392b)"
+          >
+            🗑️ Limpar Dados
+          </button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <h4>Aderência Semanal</h4>
+            <div id="weeklyAdherence">0%</div>
+          </div>
+          <div class="stat-box">
+            <h4>Refeições Feitas</h4>
+            <div id="mealsCompleted">0/49</div>
+          </div>
+          <div class="stat-box">
+            <h4>Meta de Água</h4>
+            <div id="waterGoal">0/56 copos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>📋 Resumo Semanal dos Macronutrientes</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; font-size: 13px">
+          <div>
+            <strong>Dias Intensos (Seg/Qua/Sex):</strong><br />
+            • Proteínas: 228g (2.8g/kg)<br />
+            • Carboidratos: 204g (2.5g/kg)<br />
+            • Gorduras: 65g (0.8g/kg)<br />
+            • <strong>Total: 2100 kcal</strong>
+          </div>
+          <div>
+            <strong>Dias Moderados (Ter/Qui/Sáb):</strong><br />
+            • Proteínas: 208g (2.55g/kg)<br />
+            • Carboidratos: 178g (2.18g/kg)<br />
+            • Gorduras: 58g (0.71g/kg)<br />
+            • <strong>Total: 1950 kcal</strong>
+          </div>
+          <div>
+            <strong>Domingo (Descanso):</strong><br />
+            • Proteínas: 190g (2.33g/kg)<br />
+            • Carboidratos: 155g (1.90g/kg)<br />
+            • Gorduras: 52g (0.64g/kg)<br />
+            • <strong>Total: 1800 kcal</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Orientações Complementares</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px">
+          <div>
+            <h3>💧 Hidratação</h3>
+            <p>• <strong>Meta diária:</strong> 8 copos (2 litros)</p>
+            <p>• <strong>Pré-treino:</strong> 1-2 copos 30min antes</p>
+            <p>• <strong>Pós-treino:</strong> Repor perdas até 30min após</p>
+            <p>• <strong>Durante o dia:</strong> 1 copo a cada hora</p>
+          </div>
+          <div>
+            <h3>⏰ Timing Nutricional</h3>
+            <p>• <strong>Pré-treino:</strong> 30-60min antes (carbo + proteína)</p>
+            <p>• <strong>Pós-treino:</strong> Até 30min após (proteína + carbo)</p>
+            <p>• <strong>Ceia:</strong> 2-3h antes de dormir</p>
+            <p>• <strong>Intervalos:</strong> 3-4h entre refeições principais</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="warning-box">
+        <div style="font-weight: 600; color: #856404; margin-bottom: 8px">⚠️ Observações Importantes</div>
+        <p><strong>Medicamentos em uso:</strong></p>
+        <p>• <strong>Enantato:</strong> Monitorar retenção hídrica e apetite</p>
+        <p>• <strong>Mounjaro:</strong> Possível redução do apetite - manter regularidade das refeições</p>
+        <p>• <strong>Reavaliação:</strong> A cada 15 dias para ajustes conforme evolução</p>
+      </div>
+
+      <div
+        style="
+          text-align: center;
+          margin-top: 40px;
+          padding-top: 20px;
+          border-top: 1px solid #bdc3c7;
+          color: #7f8c8d;
+          font-size: 12px;
+        "
+      >
+        <p>
+          Planejamento nutricional personalizado para definição corporal.<br />
+          Acompanhamento regular e ajustes serão realizados conforme evolução dos resultados.
+        </p>
+        <p><strong>Data de Elaboração:</strong> 26/09/2025</p>
+      </div>
+    </div>
+
+    <script>
+      // Sistema de contador de água
+      let waterCount = 0;
+
+      function toggleWater(index) {
+        const glasses = document.querySelectorAll('.water-glass');
+        const glass = glasses[index];
+
+        if (glass.classList.contains('filled')) {
+          glass.classList.remove('filled');
+          waterCount--;
+        } else {
+          glass.classList.add('filled');
+          waterCount++;
+        }
+
+        updateWaterProgress();
+        saveWaterProgress();
+      }
+
+      function updateWaterProgress() {
+        const progress = document.getElementById('waterProgress');
+        progress.textContent = `${waterCount}/8 copos consumidos hoje`;
+
+        if (waterCount >= 8) {
+          progress.style.color = '#27ae60';
+          progress.innerHTML = `🎉 ${waterCount}/8 copos - Meta alcançada!`;
+        } else {
+          progress.style.color = 'white';
+        }
+      }
+
+      function saveWaterProgress() {
+        const today = new Date().toISOString().split('T')[0];
+        localStorage.setItem(`water_${today}`, waterCount);
+      }
+
+      function loadWaterProgress() {
+        const today = new Date().toISOString().split('T')[0];
+        const savedWater = localStorage.getItem(`water_${today}`);
+
+        if (savedWater) {
+          waterCount = parseInt(savedWater);
+          const glasses = document.querySelectorAll('.water-glass');
+
+          for (let i = 0; i < waterCount && i < glasses.length; i++) {
+            glasses[i].classList.add('filled');
+          }
+
+          updateWaterProgress();
+        }
+      }
+
+      // Sistema de checklist de refeições
+      function saveDayProgress(dayType) {
+        const checkboxes = document.querySelectorAll(`[id^="${dayType}_meal"]`);
+        const progress = {};
+
+        checkboxes.forEach((checkbox) => {
+          progress[checkbox.id] = checkbox.checked;
+        });
+
+        const today = new Date().toISOString().split('T')[0];
+        localStorage.setItem(`nutrition_${dayType}_${today}`, JSON.stringify(progress));
+
+        // Feedback visual
+        const btn = event.target;
+        const originalText = btn.textContent;
+        btn.textContent = '✅ Dia Salvo!';
+        btn.style.background = 'linear-gradient(135deg, #27ae60, #2ecc71)';
+
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+        }, 2000);
+
+        updateNutritionStats();
+      }
+
+      function loadDayProgress() {
+        const today = new Date().toISOString().split('T')[0];
+        const dayTypes = ['intensive', 'moderate', 'rest'];
+
+        dayTypes.forEach((dayType) => {
+          const savedData = localStorage.getItem(`nutrition_${dayType}_${today}`);
+          if (savedData) {
+            const progress = JSON.parse(savedData);
+            Object.keys(progress).forEach((checkboxId) => {
+              const checkbox = document.getElementById(checkboxId);
+              if (checkbox) {
+                checkbox.checked = progress[checkboxId];
+              }
+            });
+          }
+        });
+      }
+
+      function updateNutritionStats() {
+        // Calcular estatísticas de aderência
+        let totalMeals = 0;
+        let completedMeals = 0;
+        let totalWater = 0;
+
+        // Contar refeições da semana
+        for (let i = 0; i < 7; i++) {
+          const date = new Date();
+          date.setDate(date.getDate() - i);
+          const dateStr = date.toISOString().split('T')[0];
+
+          ['intensive', 'moderate', 'rest'].forEach((dayType) => {
+            const savedData = localStorage.getItem(`nutrition_${dayType}_${dateStr}`);
+            if (savedData) {
+              const progress = JSON.parse(savedData);
+              Object.values(progress).forEach((checked) => {
+                totalMeals++;
+                if (checked) completedMeals++;
+              });
+            }
+
+            const savedWater = localStorage.getItem(`water_${dateStr}`);
+            if (savedWater) {
+              totalWater += parseInt(savedWater);
+            }
+          });
+        }
+
+        const adherence = totalMeals > 0 ? Math.round((completedMeals / totalMeals) * 100) : 0;
+
+        document.getElementById('weeklyAdherence').textContent = `${adherence}%`;
+        document.getElementById('mealsCompleted').textContent = `${completedMeals}/${totalMeals}`;
+        document.getElementById('waterGoal').textContent = `${totalWater}/56 copos`;
+      }
+
+      function exportNutritionData() {
+        const allData = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key.startsWith('nutrition_') || key.startsWith('water_')) {
+            allData[key] = localStorage.getItem(key);
+          }
+        }
+
+        const dataStr = JSON.stringify(allData, null, 2);
+        const dataBlob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(dataBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'dados_nutricao_mike.json';
+        link.click();
+
+        alert('📊 Dados nutricionais exportados com sucesso!\nCompartilhe o arquivo com seu nutricionista.');
+      }
+
+      function clearNutritionData() {
+        if (confirm('⚠️ Tem certeza que deseja limpar todos os dados nutricionais?\nEsta ação não pode ser desfeita!')) {
+          for (let i = localStorage.length - 1; i >= 0; i--) {
+            const key = localStorage.key(i);
+            if (key.startsWith('nutrition_') || key.startsWith('water_')) {
+              localStorage.removeItem(key);
+            }
+          }
+          location.reload();
+        }
+      }
+
+      // Inicializar quando a página carregar
+      document.addEventListener('DOMContentLoaded', function () {
+        loadWaterProgress();
+        loadDayProgress();
+        updateNutritionStats();
+
+        // Auto-salvar checkboxes
+        const checkboxes = document.querySelectorAll('.meal-checkbox');
+        checkboxes.forEach((checkbox) => {
+          checkbox.addEventListener('change', () => {
+            const dayType = checkbox.id.split('_')[0];
+            setTimeout(() => saveDayProgress(dayType), 100);
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
